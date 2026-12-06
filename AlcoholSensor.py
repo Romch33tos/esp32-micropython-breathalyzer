@@ -104,3 +104,26 @@ def ShowNum(num):
   displayBit(2, d2, 0)
   displayBit(3, d3, 1)
 
+def read_adc_avg():
+  total = 0
+  for _ in range(MEASURE_SAMPLES):
+    total += adc.read()
+    time.sleep_ms(2)
+  return total / MEASURE_SAMPLES
+
+def calibrate_baseline():
+  total = 0
+  for _ in range(WARMUP_SAMPLES):
+    total += read_adc_avg()
+  return total / WARMUP_SAMPLES
+
+def show_promille(value):
+  scaled = int(round(value * 100))
+  if scaled < 0:
+    scaled = 0
+  elif scaled > 999:
+    scaled = 999
+  ShowNum(scaled)
+  displayDot(3, 1)
+
+

@@ -126,4 +126,24 @@ def show_promille(value):
   ShowNum(scaled)
   displayDot(3, 1)
 
+InitDigitalTube()
+baseline = calibrate_baseline()
+ema_promille = 0.0
 
+while True:
+  raw = read_adc_avg()
+  if raw <= baseline + NOISE_DEADZONE:
+    baseline = 0.005 * raw + 0.995 * baseline
+  delta = raw - baseline
+  if delta < NOISE_DEADZONE:
+    delta = 0
+  elif delta > MAX_DELTA:
+    delta = MAX_DELTA
+  promille = (delta / MAX_DELTA) * PROMILLE_MAX
+  ema_promille = EMA_ALPHA * promille + (1 - EMA_ALPHA) * ema_promille
+  show_promille(ema_promille)
+  if ema_promille >= ALARM_PROMILLE:
+    buzzer.value(1)
+  else:
+    buzzer.value(0)
+  time.sleep_ms(100)

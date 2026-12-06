@@ -64,3 +64,43 @@ def writeByte(data):
   CLK.value(0)
   ack()
 
+def setBrightness(level):
+  start()
+  writeByte(0x48)
+  writeByte((level << 4) | 0x01)
+  stop()
+
+def displayOnOFF(state):
+  start()
+  writeByte(0x48)
+  writeByte(0x01 if state else 0x00)
+  stop()
+
+def displayBit(bit, num, dot=0):
+  addr = [0x68, 0x6A, 0x6C, 0x6E]
+  code = DIGIT_CODES[num] | (0x80 if dot else 0x00)
+  start()
+  writeByte(addr[bit - 1])
+  writeByte(code)
+  stop()
+
+def displayDot(bit, state):
+  pass
+
+def InitDigitalTube():
+  setBrightness(3)
+  displayOnOFF(1)
+  for bit in range(1, 5):
+    start()
+    writeByte([0x68, 0x6A, 0x6C, 0x6E][bit - 1])
+    writeByte(0x00)
+    stop()
+
+def ShowNum(num):
+  d1 = num % 10
+  d2 = (num // 10) % 10
+  d3 = (num // 100) % 10
+  displayBit(1, d1, 0)
+  displayBit(2, d2, 0)
+  displayBit(3, d3, 1)
+

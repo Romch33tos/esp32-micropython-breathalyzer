@@ -23,3 +23,44 @@ DIGIT_CODES = [
   0x3F, 0x06, 0x5B, 0x4F, 0x66,
   0x6D, 0x7D, 0x07, 0x7F, 0x6F
 ]
+
+def start():
+  DIO.init(Pin.OUT)
+  CLK.value(1)
+  DIO.value(1)
+  time.sleep_us(2)
+  DIO.value(0)
+  time.sleep_us(2)
+  CLK.value(0)
+
+def stop():
+  DIO.init(Pin.OUT)
+  CLK.value(0)
+  DIO.value(0)
+  time.sleep_us(2)
+  CLK.value(1)
+  time.sleep_us(2)
+  DIO.value(1)
+
+def ack():
+  DIO.init(Pin.IN)
+  CLK.value(1)
+  time.sleep_us(2)
+  CLK.value(0)
+  DIO.init(Pin.OUT)
+
+def writeByte(data):
+  DIO.init(Pin.OUT)
+  for i in range(8):
+    CLK.value(0)
+    if data & 0x80:
+      DIO.value(1)
+    else:
+      DIO.value(0)
+    data <<= 1
+    time.sleep_us(2)
+    CLK.value(1)
+    time.sleep_us(2)
+  CLK.value(0)
+  ack()
+

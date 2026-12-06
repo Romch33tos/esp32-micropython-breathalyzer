@@ -1,0 +1,25 @@
+from machine import Pin, ADC
+import time
+
+CLK = Pin(22, Pin.OUT)
+DIO = Pin(21, Pin.OUT)
+
+adc = ADC(Pin(34))
+adc.atten(ADC.ATTN_11DB)
+adc.width(ADC.WIDTH_12BIT)
+
+buzzer = Pin(15, Pin.OUT)
+buzzer.value(0)
+
+WARMUP_SAMPLES = 80
+MEASURE_SAMPLES = 8
+NOISE_DEADZONE = 20
+MAX_DELTA = 1200
+EMA_ALPHA = 0.2
+PROMILLE_MAX = 2.00
+ALARM_PROMILLE = 0.30
+
+DIGIT_CODES = [
+  0x3F, 0x06, 0x5B, 0x4F, 0x66,
+  0x6D, 0x7D, 0x07, 0x7F, 0x6F
+]
